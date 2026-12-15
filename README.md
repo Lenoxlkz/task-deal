@@ -63,11 +63,11 @@ cp .env.example .env.local   # URL + anon key de tu Supabase
 npm run dev                  # http://localhost:3000
 ```
 
-### Pruebas (75 en total)
+### Pruebas (85 en total)
 
 ```bash
 npm run test:unit         # motor económico, validaciones, errores (43)
-npm run test:integration  # PostgreSQL embebido real: RLS, RPC, economía (32)
+npm run test:integration  # PostgreSQL embebido real: RLS, RPC, economía, regresión de seguridad (42)
 npm test
 ```
 

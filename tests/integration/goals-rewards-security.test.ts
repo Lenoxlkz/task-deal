@@ -289,7 +289,7 @@ describe('logros', () => {
     expect(unlocked).toContain('first_goal')
 
     // otorgamiento único
-    const again = await client.query('select public.check_achievements($1)', [user])
+    const again = await db.superuser.query('select public.check_achievements($1)', [user])
     expect(again.rows[0].check_achievements).not.toContain('first_contract')
   })
 })

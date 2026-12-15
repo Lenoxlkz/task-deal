@@ -344,7 +344,7 @@ describe('progresión de nivel', () => {
     expect(after.xp_total - before.xp_total).toBe(900)
     // El nivel debe ser exactamente level_from_xp(xp_total): la proyección es
     // consistente con la fórmula del seed, sin importar el XP previo acumulado.
-    const lvl = await client.query('select public.level_from_xp($1) as level', [after.xp_total])
+    const lvl = await db.superuser.query('select public.level_from_xp($1) as level', [after.xp_total])
     expect(after.level).toBe(lvl.rows[0].level)
     expect(after.level).toBeGreaterThanOrEqual(before.level) // nunca baja
     expect(after.xp_total).toBe(before.xp_total + 900) // el XP no se pierde al subir

@@ -378,7 +378,7 @@ $$;
 
 drop trigger if exists trg_contracts_enforce_rewards on public.contracts;
 create trigger trg_contracts_enforce_rewards
-  before insert or update of difficulty on public.contracts
+  before insert or update of difficulty, base_xp, base_cr on public.contracts
   for each row execute function public.contracts_enforce_rewards();
 
 -- ----------------------------------------------------------------------------
@@ -398,7 +398,7 @@ begin
     return new;
   end if;
 
-  if current_setting('td.system_op', true) <> 'true' then
+  if current_setting('td.system_op', true) is distinct from 'true' then
     raise exception 'ERR_STATUS_VIA_RPC';
   end if;
 
@@ -431,7 +431,7 @@ language plpgsql
 security definer set search_path = public
 as $$
 begin
-  if current_setting('td.system_op', true) <> 'true'
+  if current_setting('td.system_op', true) is distinct from 'true'
      and new.difficulty is distinct from old.difficulty
      and old.status in ('in_progress', 'in_review', 'completed', 'cancelled') then
     raise exception 'ERR_DIFFICULTY_LOCKED';
@@ -507,7 +507,10 @@ declare
   v_new_xp integer;
   v_new_cr integer;
 begin
-  select * into v_contract from public.contracts c where c.id = new.contract_id;
+  -- FIX concurrencia: bloquear la fila del contrato serializa la comprobación
+  -- de presupuesto entre hitos concurrentes del mismo contrato.
+  select * into v_contract from public.contracts c
+   where c.id = new.contract_id for update;
   if not found then
     raise exception 'ERR_CONTRACT_NOT_FOUND';
   end if;
@@ -562,7 +565,7 @@ begin
   if new.status = 'completed' and old.status = 'pending'
      and (new.completed_at is null
           or new.completed_at > now() + interval '1 minute'
-          or current_setting('td.system_op', true) <> 'true') then
+          or current_setting('td.system_op', true) is distinct from 'true') then
     raise exception 'ERR_MILESTONE_COMPLETE_VIA_RPC';
   end if;
   return new;
@@ -583,7 +586,7 @@ language plpgsql
 security definer set search_path = public
 as $$
 begin
-  if current_setting('td.system_op', true) <> 'true'
+  if current_setting('td.system_op', true) is distinct from 'true'
      and (new.xp_total is distinct from old.xp_total
           or new.level is distinct from old.level) then
     raise exception 'ERR_PROTECTED_FIELD';
@@ -606,7 +609,7 @@ language plpgsql
 security definer set search_path = public
 as $$
 begin
-  if current_setting('td.system_op', true) <> 'true' then
+  if current_setting('td.system_op', true) is distinct from 'true' then
     if new.type is distinct from old.type
        or new.title is distinct from old.title
        or new.body is distinct from old.body

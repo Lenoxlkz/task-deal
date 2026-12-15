@@ -162,6 +162,94 @@ describe('REG-03 helpers internos no expuestos como RPC', () => {
     }
   })
 
+  it('notify_unlocked_rewards tampoco es invocable (notificaciones de recompensas)', async () => {
+    // Antes del ajuste final: permitía generar notificaciones "recompensas
+    // disponibles" para usuarios arbitrarios.
+    await expectPgError(
+      () => client.query('select public.notify_unlocked_rewards($1, $2)', [user, 9999]),
+      'permission',
+    )
+  })
+
+  it('las 4 funciones del informe de auditoría figuran revocadas para clientes', async () => {
+    // Comprobación ACL directa contra el catálogo (sin depender de la
+    // llamada): las cuatro SECURITY DEFINER con p_user arbitrario.
+    const audited = [
+      'notify_user(uuid, notification_type, text, text, text, uuid)',
+      'notify_unlocked_rewards(uuid, integer)',
+      'unlock_achievement(uuid, text)',
+      'check_achievements(uuid)',
+    ]
+    for (const sig of audited) {
+      const res = await db.superuser.query('select has_function_privilege($1, $2, $3) as ok', [
+        'authenticated',
+        `public.${sig}`,
+        'EXECUTE',
+      ])
+      expect(res.rows[0].ok, `authenticated aún tiene EXECUTE en ${sig}`).toBe(false)
+    }
+  })
+
+  it('barrido ACL: los 12 helpers internos revocados no ejecutables por authenticated', async () => {
+    // Cobertura del inventario completo, incluidos los que el informe no
+    // listó (apply_*, xp_*, level_*, rank_*, diff_multiplier,
+    // get_economy_settings). Además: TODA función no-trigger del esquema
+    // public debe estar clasificada como RPC pública o helper interno —
+    // una función nueva sin clasificar hace fallar este test para obligar
+    // a decidir su exposición (deny by default).
+    const helpers = [
+      'apply_wallet_tx(uuid, tx_type, integer, integer, text, uuid, text)',
+      'apply_xp(uuid, xp_source, uuid, integer, text)',
+      'notify_user(uuid, notification_type, text, text, text, uuid)',
+      'notify_unlocked_rewards(uuid, integer)',
+      'unlock_achievement(uuid, text)',
+      'check_achievements(uuid)',
+      'xp_for_next_level(integer)',
+      'total_xp_for_level(integer)',
+      'level_from_xp(integer)',
+      'rank_from_level(integer)',
+      'diff_multiplier(numeric)',
+      'get_economy_settings()',
+    ]
+    const publicRpc = [
+      'accept_contract', 'start_contract', 'submit_contract_for_review',
+      'cancel_contract', 'reschedule_contract', 'complete_contract',
+      'complete_milestone', 'allocate_to_goal', 'release_from_goal',
+      'redeem_reward', 'mark_expired_contracts', 'notify_expiring_contracts',
+      'get_analytics', 'reconcile_wallet',
+    ]
+    for (const sig of helpers) {
+      const res = await db.superuser.query('select has_function_privilege($1, $2, $3) as ok', [
+        'authenticated',
+        `public.${sig}`,
+        'EXECUTE',
+      ])
+      expect(res.rows[0].ok, `authenticated aún tiene EXECUTE en ${sig}`).toBe(false)
+    }
+
+    // Inventario exhaustivo contra el catálogo real (excluye funciones
+    // trigger, no invocables como RPC, y las de extensiones como pgcrypto).
+    const catalog = await db.superuser.query(`
+      select p.proname as name
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.prokind = 'f'
+        and p.prorettype <> 'trigger'::regtype
+        and not exists (
+          select 1 from pg_depend d
+          join pg_extension e on e.oid = d.refobjid
+          where d.objid = p.oid and d.deptype = 'e'
+        )`)
+    const classified = new Set([...helpers.map((s) => s.split('(')[0]), ...publicRpc])
+    const unclassified = catalog.rows
+      .map((r: { name: string }) => r.name)
+      .filter((n: string) => !classified.has(n))
+    expect(
+      unclassified,
+      `funciones sin clasificar (revocar o exponer deliberadamente): ${unclassified.join(', ')}`,
+    ).toEqual([])
+  })
+
   it('las RPC públicas del motor SÍ siguen invocables (complete_contract etc.)', async () => {
     const res = await client.query(
       `insert into public.contracts (user_id, title, difficulty, deadline_at)

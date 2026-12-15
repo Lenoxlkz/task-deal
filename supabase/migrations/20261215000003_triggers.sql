@@ -668,3 +668,40 @@ drop trigger if exists trg_goals_after_insert on public.goals;
 create trigger trg_goals_after_insert
   after insert on public.goals
   for each row execute function public.goals_after_insert();
+
+-- ============================================================================
+-- PERMISOS: helpers internos NO expuestos como RPC
+-- ----------------------------------------------------------------------------
+-- CREATE FUNCTION concede EXECUTE a PUBLIC por defecto. Estos 10 helpers de
+-- 0003 son de uso interno (triggers y funciones del motor 0004); varios son
+-- SECURITY DEFINER y aceptan un p_user arbitrario, así que un cliente podría
+-- generar notificaciones o desbloquear logros de cualquier usuario si se
+-- pudieran invocar directamente. Se revoca EXECUTE de public/anon/authenticated
+-- (service_role conserva acceso administrativo; el propietario y las llamadas
+-- internas entre funciones SECURITY DEFINER no se ven afectadas).
+-- ============================================================================
+revoke execute on function
+  public.notify_user(uuid, public.notification_type, text, text, text, uuid),
+  public.notify_unlocked_rewards(uuid, integer),
+  public.unlock_achievement(uuid, text),
+  public.check_achievements(uuid),
+  public.xp_for_next_level(integer),
+  public.total_xp_for_level(integer),
+  public.level_from_xp(integer),
+  public.rank_from_level(integer),
+  public.diff_multiplier(numeric),
+  public.get_economy_settings()
+from public, anon, authenticated;
+
+grant execute on function
+  public.notify_user(uuid, public.notification_type, text, text, text, uuid),
+  public.notify_unlocked_rewards(uuid, integer),
+  public.unlock_achievement(uuid, text),
+  public.check_achievements(uuid),
+  public.xp_for_next_level(integer),
+  public.total_xp_for_level(integer),
+  public.level_from_xp(integer),
+  public.rank_from_level(integer),
+  public.diff_multiplier(numeric),
+  public.get_economy_settings()
+to service_role;

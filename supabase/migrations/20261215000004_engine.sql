@@ -942,44 +942,19 @@ end;
 $$;
 
 -- ============================================================================
--- FIX SEGURIDAD: funciones internas NO expuestas como RPC
+-- PERMISOS: helpers internos NO expuestos como RPC
 -- ----------------------------------------------------------------------------
--- apply_wallet_tx / apply_xp / notify_user / unlock_achievement /
--- check_achievements / xp_* / level_* / rank_* / diff_multiplier /
--- total_xp_for_level / get_economy_settings son helpers internos
--- (SECURITY DEFINER, varios aceptan p_user arbitrario). Revocamos EXECUTE
--- para roles de cliente: solo los triggers, las RPC del motor (0004) y el
--- service_role pueden invocarlas. El propietario (postgres) conserva acceso;
--- las llamadas internas entre funciones SECURITY DEFINER no se ven afectadas.
+-- apply_wallet_tx y apply_xp se definen aquí: mismo tratamiento que los
+-- helpers de 0003 (revoke de public/anon/authenticated; service_role conserva
+-- acceso). Las RPC públicas del motor (accept/start/complete/...) siguen
+-- siendo invocables por los clientes.
 -- ============================================================================
-
--- CREATE FUNCTION concede EXECUTE a PUBLIC por defecto: hay que revocar de
--- public (y de los roles de cliente por si alguien los re-concede). service_role
--- conserva acceso para operaciones administrativas.
 revoke execute on function
   public.apply_wallet_tx(uuid, public.tx_type, integer, integer, text, uuid, text),
-  public.apply_xp(uuid, public.xp_source, uuid, integer, text),
-  public.notify_user(uuid, public.notification_type, text, text, text, uuid),
-  public.unlock_achievement(uuid, text),
-  public.check_achievements(uuid),
-  public.xp_for_next_level(integer),
-  public.total_xp_for_level(integer),
-  public.level_from_xp(integer),
-  public.rank_from_level(integer),
-  public.diff_multiplier(numeric),
-  public.get_economy_settings()
-from public, authenticated, anon;
+  public.apply_xp(uuid, public.xp_source, uuid, integer, text)
+from public, anon, authenticated;
 
 grant execute on function
   public.apply_wallet_tx(uuid, public.tx_type, integer, integer, text, uuid, text),
-  public.apply_xp(uuid, public.xp_source, uuid, integer, text),
-  public.notify_user(uuid, public.notification_type, text, text, text, uuid),
-  public.unlock_achievement(uuid, text),
-  public.check_achievements(uuid),
-  public.xp_for_next_level(integer),
-  public.total_xp_for_level(integer),
-  public.level_from_xp(integer),
-  public.rank_from_level(integer),
-  public.diff_multiplier(numeric),
-  public.get_economy_settings()
+  public.apply_xp(uuid, public.xp_source, uuid, integer, text)
 to service_role;

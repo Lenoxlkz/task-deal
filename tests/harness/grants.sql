@@ -20,6 +20,7 @@ revoke execute on function
   public.apply_wallet_tx(uuid, public.tx_type, integer, integer, text, uuid, text),
   public.apply_xp(uuid, public.xp_source, uuid, integer, text),
   public.notify_user(uuid, public.notification_type, text, text, text, uuid),
+  public.notify_unlocked_rewards(uuid, integer),
   public.unlock_achievement(uuid, text),
   public.check_achievements(uuid),
   public.xp_for_next_level(integer),

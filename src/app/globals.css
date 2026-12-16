@@ -4,6 +4,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@ui-sdk/core/layer.css";
+/* CSS de liquidglass precargado: sin esto, la librería inyecta sus estilos
+   con JS al primer render de cada componente y los menús del Toolbar
+   parpadean antes de pintarse bien. Importado aquí llega dentro del <link>
+   del CSS global, ya presente antes de hidratar. */
+@import "@onlymoein/liquidglass/styles.css";
 
 @custom-variant dark (&:is(.dark *));
 

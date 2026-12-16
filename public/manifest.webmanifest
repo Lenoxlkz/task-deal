@@ -1,0 +1,58 @@
+{
+  "name": "TASK DEAL — Haz que cada esfuerzo cuente",
+  "short_name": "TASK DEAL",
+  "description": "Plataforma de productividad gamificada: firma contratos contigo mismo, gana XP y créditos virtuales, y canjea recompensas reales.",
+  "id": "/dashboard",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f1414",
+  "theme_color": "#0f1414",
+  "lang": "es",
+  "dir": "ltr",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nuevo contrato",
+      "short_name": "Contrato",
+      "description": "Crea un contrato nuevo contigo mismo",
+      "url": "/dashboard/contratos/nuevo",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mi mascota",
+      "short_name": "Mascota",
+      "description": "Alimenta a tu compañero y abre cofres",
+      "url": "/dashboard/coleccion",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Objetivos",
+      "short_name": "Objetivos",
+      "description": "Reserva CR hacia lo que quieres",
+      "url": "/dashboard/objetivos",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

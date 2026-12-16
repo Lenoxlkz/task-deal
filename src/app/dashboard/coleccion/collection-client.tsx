@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Gem, Lock, PackageOpen, Pencil, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Button as BitButton } from "@/components/ui/8bit/button";
+import { PixelPet } from "@/components/pixel-pet";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -430,12 +431,8 @@ function PetCard({
   const [adoptOpen, setAdoptOpen] = useState(false);
 
   const hasPet = Boolean(state.pet);
-  const icon =
-    state.icons && state.stage
-      ? state.icons[state.stage]
-      : state.pet
-        ? "🐾"
-        : "🐾";
+  // Sprite pixel-art animado (8-bit) de la especie/etapa actual.
+  const petSprite = state.pet?.species_key ?? state.pet?.species;
   const streak = state.streak ?? streakFromTrees;
 
   // Crecimiento a la etapa siguiente (progresión de la racha).
@@ -563,8 +560,13 @@ function PetCard({
                     disabled={busy}
                     className="grid gap-1 rounded-xl border p-3 text-center transition-colors hover:bg-muted/50 disabled:opacity-50"
                   >
-                    <span aria-hidden className="text-3xl leading-none">
-                      {sp.icon_adult || sp.icon_baby}
+                    <span className="mx-auto">
+                      <PixelPet
+                        species={sp.species_key}
+                        stage="adult"
+                        size={44}
+                        title={sp.name}
+                      />
                     </span>
                     <span className="text-xs font-medium">{sp.name}</span>
                   </button>
@@ -583,13 +585,12 @@ function PetCard({
       <CardContent className="grid gap-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <span
-              aria-hidden
-              className="td-pet-float text-5xl leading-none select-none"
+            <PixelPet
+              species={petSprite ?? "gato"}
+              stage={state.stage ?? "baby"}
+              size={72}
               title={`${state.pet?.species} · ${STAGE_LABEL[state.stage ?? "baby"]}`}
-            >
-              {icon}
-            </span>
+            />
             <div>
               <p className="flex items-center gap-2 font-semibold">
                 {state.pet?.name}

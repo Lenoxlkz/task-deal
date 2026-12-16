@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2, ArrowRight } from "lucide-react";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +37,39 @@ export function NewContractForm({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
+
+  // Creación de categoría inline: estado local + POST /api/categories.
+  const [catList, setCatList] = useState(categories);
+  const [creatingCategory, setCreatingCategory] = useState(false);
+  const [newCategory, setNewCategory] = useState("");
+  const [newCategoryColor, setNewCategoryColor] = useState("#24A875");
+  const [catPending, setCatPending] = useState(false);
+
+  async function createCategory() {
+    const name = newCategory.trim();
+    if (!name || catPending) return;
+    setCatPending(true);
+    try {
+      const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, color: newCategoryColor }),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        throw new Error(body?.error?.message ?? "No se pudo crear la categoría");
+      }
+      setCatList((prev) => [...prev, body.category]);
+      setValue("category_id", body.category.id, { shouldValidate: true });
+      setCreatingCategory(false);
+      setNewCategory("");
+      toast.success(`Categoría «${name}» creada`);
+    } catch (err) {
+      toast.error(toAppError(err).message);
+    } finally {
+      setCatPending(false);
+    }
+  }
 
   const {
     register,
@@ -174,43 +207,123 @@ export function NewContractForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {/* Categoría */}
+        {/* Categoría (con creación inline) */}
         <div className="grid gap-2">
           <Label>Categoría</Label>
-          <Select onValueChange={(v) => setValue("category_id", v === "none" ? "" : v)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Sin categoría" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Sin categoría</SelectItem>
-              {categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {creatingCategory ? (
+            <div className="grid gap-2 rounded-lg border p-2">
+              <Input
+                autoFocus
+                placeholder="Nombre (ej.: Estudio)"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                maxLength={40}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setCreatingCategory(false);
+                }}
+              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  aria-label="Color de la categoría"
+                  value={newCategoryColor}
+                  onChange={(e) => setNewCategoryColor(e.target.value)}
+                  className="size-8 cursor-pointer rounded border bg-transparent"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={!newCategory.trim() || catPending}
+                  onClick={createCategory}
+                >
+                  {catPending && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
+                  Crear
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setCreatingCategory(false)}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <Select onValueChange={(v) => setValue("category_id", v === "none" ? "" : v)}>
+                <SelectTrigger>
+                  <SelectValue
+                    placeholder={catList.length ? "Sin categoría" : "Aún no hay categorías"}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sin categoría</SelectItem>
+                  {catList.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="justify-start gap-1 text-muted-foreground"
+                onClick={() => {
+                  setCreatingCategory(true);
+                  setNewCategory("");
+                }}
+              >
+                <Plus className="size-3.5" aria-hidden />
+                Crear categoría nueva
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Objetivo vinculado */}
         <div className="grid gap-2">
           <Label>Financiar objetivo</Label>
-          <Select onValueChange={(v) => setValue("goal_id", v === "none" ? "" : v)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Ninguno" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Ninguno</SelectItem>
-              {goals.map((g) => (
-                <SelectItem key={g.id} value={g.id}>
-                  {g.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            Solo etiquetado informativo; los CR se asignan desde Objetivos.
-          </p>
+          {goals.length === 0 ? (
+            <div className="rounded-lg border border-dashed p-3 text-sm">
+              <p className="text-muted-foreground">
+                Aún no tienes objetivos. Crea uno y reserva CR hacia él desde
+                su tarjeta.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                onClick={() => router.push("/dashboard/objetivos")}
+              >
+                Ir a Objetivos
+                <ArrowRight className="size-3.5" aria-hidden />
+              </Button>
+            </div>
+          ) : (
+            <>
+              <Select onValueChange={(v) => setValue("goal_id", v === "none" ? "" : v)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Ninguno" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Ninguno</SelectItem>
+                  {goals.map((g) => (
+                    <SelectItem key={g.id} value={g.id}>
+                      {g.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Vincula el contrato a un objetivo: al completarlo lo verás en
+                su progreso. Los CR se reservan desde la tarjeta del objetivo.
+              </p>
+            </>
+          )}
         </div>
       </div>
 

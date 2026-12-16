@@ -20,6 +20,7 @@ import {
   PiggyBank,
   Settings,
   Sun,
+  UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -213,6 +214,11 @@ export function UserMenu({
       items={[
         { heading: `@${username}` },
         {
+          label: "Usuario",
+          icon: <UserRound className="size-4" aria-hidden />,
+          href: "/dashboard/usuario",
+        },
+        {
           label: "Configuración",
           icon: <Settings className="size-4" aria-hidden />,
           href: "/dashboard/configuracion",
@@ -220,7 +226,7 @@ export function UserMenu({
         {
           label: "Cambiar contraseña",
           icon: <Lock className="size-4" aria-hidden />,
-          href: "/dashboard/configuracion#seguridad",
+          href: "/dashboard/contrasena",
         },
         "separator" as const,
         {

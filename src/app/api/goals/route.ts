@@ -6,8 +6,6 @@ import { parseBody, withAuth } from '@/lib/api'
 import { createGoal, listGoals } from '@/lib/services/goals'
 import { createGoalSchema } from '@/lib/validations'
 
-// GET lee cookies (sesión): siempre dinámico.
-export const instant = false
 
 export async function GET(req: Request) {
   return withAuth(req, async () => {

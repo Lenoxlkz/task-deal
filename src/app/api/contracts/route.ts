@@ -7,8 +7,6 @@ import { createContract, listContracts } from '@/lib/services/contracts'
 import { createContractSchema } from '@/lib/validations'
 import type { ContractStatus } from '@/lib/database.types'
 
-// GET lee cookies (sesión): siempre dinámico.
-export const instant = false
 
 export async function POST(req: Request) {
   return withAuth(

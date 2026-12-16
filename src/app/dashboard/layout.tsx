@@ -10,13 +10,6 @@ export const metadata: Metadata = {
 };
 
 /**
- * Todo el dashboard depende de cookies (sesión) y datos por usuario: la
- * navegación nunca puede servirse desde el shell estático. instant = false
- * lo declara explícitamente (requisito de Cache Components).
- */
-export const instant = false;
-
-/**
  * Layout del área privada. Autenticación duplicada (proxy + aquí): el proxy
  * protege la navegación; el layout garantiza que Server Components hijos
  * nunca se rendericen sin sesión (defensa en profundidad).

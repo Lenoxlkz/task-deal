@@ -223,7 +223,9 @@ export function NewContractForm({
           min={1}
           max={10000}
           placeholder="90"
-          {...register("estimated_minutes", { valueAsNumber: true })}
+          {...register("estimated_minutes", {
+            setValueAs: (v) => (v === "" ? undefined : Number(v)),
+          })}
         />
         {errors.estimated_minutes && (
           <p className="text-sm text-destructive">{errors.estimated_minutes.message}</p>
@@ -285,7 +287,7 @@ export function NewContractForm({
                   min={0}
                   placeholder="XP (0 ok)"
                   {...register(`milestones.${index}.reward_xp` as const, {
-                    valueAsNumber: true,
+                    setValueAs: (v) => (v === "" ? 0 : Number(v)),
                   })}
                 />
                 {errors.milestones?.[index]?.reward_xp && (
@@ -300,7 +302,7 @@ export function NewContractForm({
                   min={0}
                   placeholder="CR (0 ok)"
                   {...register(`milestones.${index}.reward_cr` as const, {
-                    valueAsNumber: true,
+                    setValueAs: (v) => (v === "" ? 0 : Number(v)),
                   })}
                 />
                 {errors.milestones?.[index]?.reward_cr && (

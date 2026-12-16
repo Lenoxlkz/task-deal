@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { getWallet, listGoals } from "@/lib/services/goals";
 import { GoalsView } from "./goals-client";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Objetivos" };
 
 export default async function GoalsPage() {
+  await connection();
   const [goals, wallet] = await Promise.all([listGoals(), getWallet()]);
 
   return (

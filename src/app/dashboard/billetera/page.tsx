@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/card";
 import { getWallet, listTransactions, listXpEvents } from "@/lib/services/goals";
 import { TxTable } from "./tx-client";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Billetera" };
 
@@ -21,6 +22,7 @@ const TX_LABELS: Record<string, { label: string; positive: boolean }> = {
 };
 
 export default async function WalletPage() {
+  await connection();
   const [wallet, transactions, xpEvents] = await Promise.all([
     getWallet(),
     listTransactions(80),

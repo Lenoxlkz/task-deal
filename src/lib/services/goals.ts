@@ -6,9 +6,11 @@
  */
 import { server } from '../supabase/clients'
 import { AppError, toAppError } from '../errors'
+import { economy } from '../economy'
 import type {
   AllocateResult,
   Analytics,
+  Difficulty,
   Goal,
   GoalProgress,
   ReleaseResult,
@@ -187,11 +189,96 @@ export async function getEconomySettings(): Promise<EconomySettings | null> {
 
 // -- Analíticas / actividad / historial ------------------------------------------------
 
+/**
+ * Forma REAL que devuelve el RPC `get_analytics()` (migración 0005): un objeto
+ * JSON anidado. El tipo `Analytics` que consume la UI es plano, por lo que
+ * esta función actúa de adaptador defensivo.
+ */
+type AnalyticsRaw = {
+  contracts?: Partial<{
+    total: number
+    completed: number
+    expired: number
+    cancelled: number
+    accepted: number
+    active: number
+    drafts: number
+    archived: number
+    completion_rate: number
+    estimated_minutes_completed: number
+  }>
+  early_completions?: number
+  economy?: Partial<{
+    cr_earned: number
+    cr_spent: number
+    cr_available: number
+    cr_allocated: number
+  }>
+  goals_completed?: number
+  streak_weeks?: number
+  monthly?: { month: string; completed: number; xp: number; cr_earned: number; cr_spent: number }[]
+  weekly_xp?: { week_start: string; xp: number }[]
+  by_difficulty?: Record<string, { total: number; completed: number } | undefined>
+}
+
+const num = (v: unknown, fallback = 0): number =>
+  typeof v === 'number' && Number.isFinite(v) ? v : fallback
+
 export async function getAnalytics(): Promise<Analytics> {
   const supabase = await server()
-  const { data, error } = await supabase.rpc('get_analytics')
+  const [{ data: raw, error }, profile] = await Promise.all([
+    supabase.rpc('get_analytics'),
+    getProfile(),
+  ])
   if (error) throw toAppError(error)
-  return data as Analytics
+
+  // El RPC devuelve el JSON anidado documentado en la migración 0005; el
+  // tipo genérico del cliente declara el contrato plano de la UI, de ahí
+  // el doble cast. Nunca confiar en claves ausentes (cuenta nueva, etc.).
+  const r = (raw ?? {}) as unknown as AnalyticsRaw
+  const c = r.contracts ?? {}
+  const eco = r.economy ?? {}
+  const prog = economy.progression(profile.xp_total)
+
+  return {
+    completed: num(c.completed),
+    expired: num(c.expired),
+    cancelled: num(c.cancelled),
+    active: num(c.active),
+    drafts: num(c.drafts),
+    archived: num(c.archived),
+    accepted: num(c.accepted),
+    completion_rate: num(c.completion_rate),
+    early_completions: num(r.early_completions),
+    estimated_minutes: num(c.estimated_minutes_completed),
+    cr_earned: num(eco.cr_earned),
+    cr_spent: num(eco.cr_spent),
+    available_cr: num(eco.cr_available),
+    allocated_cr: num(eco.cr_allocated),
+    goals_completed: num(r.goals_completed),
+    streak_weeks: num(r.streak_weeks),
+    level: prog.level,
+    xp_total: prog.xpTotal,
+    xp_for_next: prog.xpForNext,
+    rank: prog.rank,
+    months: (Array.isArray(r.monthly) ? r.monthly : []).map((m) => ({
+      month: String(m?.month ?? ''),
+      completed: num(m?.completed),
+      xp: num(m?.xp),
+      cr_earned: num(m?.cr_earned),
+      cr_spent: num(m?.cr_spent),
+    })),
+    weeks: (Array.isArray(r.weekly_xp) ? r.weekly_xp : []).map((w) => ({
+      week_start: String(w?.week_start ?? ''),
+      xp: num(w?.xp),
+    })),
+    difficulty: Object.entries(r.by_difficulty ?? {}).map(([key, v]) => ({
+      difficulty: key as Difficulty,
+      completed: num(v?.completed),
+      // El RPC no desglosa CR por dificultad; la UI solo dibuja "completados".
+      cr_earned: 0,
+    })),
+  }
 }
 
 export async function listActivity(limit = 30): Promise<

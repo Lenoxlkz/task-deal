@@ -72,8 +72,7 @@ export function GoalsView({ goals, availableCr }: { goals: GoalView[]; available
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Objetivos</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Metas personales financiadas con tus CR. Lo reservado no cuenta
-            como saldo disponible.
+            Financia lo que quieres con tus CR.
           </p>
         </div>
         <Button onClick={() => setCreateOpen(true)}>
@@ -87,8 +86,7 @@ export function GoalsView({ goals, availableCr }: { goals: GoalView[]; available
           <Target className="mx-auto size-10 text-muted-foreground" aria-hidden />
           <p className="font-medium">¿Qué quieres conseguir?</p>
           <p className="mx-auto max-w-md text-sm text-muted-foreground">
-            Un gadget, un viaje, un curso… Ponle precio en CR y finansalo con
-            contratos cumplidos. Cada reserva queda protegida en su objetivo.
+            Ponle precio en CR y finansalo con contratos cumplidos.
           </p>
           <Button asChild className="mx-auto mt-2" onClick={() => setCreateOpen(true)}>
             <span>

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { listCategories } from "@/lib/services/contracts";
 import { listGoals } from "@/lib/services/goals";
 import { NewContractForm } from "./form-client";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Nuevo contrato" };
 
 export default async function NewContractPage() {
+  await connection();
   const [categories, goals] = await Promise.all([listCategories(), listGoals()]);
 
   return (

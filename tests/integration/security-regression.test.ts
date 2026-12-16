@@ -216,7 +216,7 @@ describe('REG-03 helpers internos no expuestos como RPC', () => {
       'cancel_contract', 'reschedule_contract', 'complete_contract',
       'complete_milestone', 'allocate_to_goal', 'release_from_goal',
       'redeem_reward', 'mark_expired_contracts', 'notify_expiring_contracts',
-      'get_analytics', 'reconcile_wallet',
+      'get_analytics', 'reconcile_wallet', 'chest_status', 'open_chest',
     ]
     for (const sig of helpers) {
       const res = await db.superuser.query('select has_function_privilege($1, $2, $3) as ok', [

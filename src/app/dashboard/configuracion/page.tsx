@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { getProfile } from "@/lib/services/goals";
 import { SettingsForm } from "./settings-client";
 import { PasswordForm } from "./password-client";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Configuración" };
 
 export default async function SettingsPage() {
+  await connection();
   const profile = await getProfile();
 
   return (

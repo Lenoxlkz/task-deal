@@ -69,7 +69,7 @@ export function RewardsView({ rewards }: { rewards: RewardView[] }) {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Recompensas</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tu catálogo personal. Tú pones los precios; la app cobra por ti.
+            Tú pones los precios.
           </p>
         </div>
         <Button onClick={() => setCreateOpen(true)}>
@@ -84,7 +84,7 @@ export function RewardsView({ rewards }: { rewards: RewardView[] }) {
             <Sparkles className="size-5 text-purple-600 dark:text-purple-400" aria-hidden />
             <p className="flex-1 text-sm">
               <span className="font-semibold">{canAffordCount} recompensa(s)</span>{" "}
-              ya están a tu alcance. Disfrútala: para eso las ganaste.
+              ya están a tu alcance.
             </p>
           </CardContent>
         </Card>
@@ -95,8 +95,7 @@ export function RewardsView({ rewards }: { rewards: RewardView[] }) {
           <Gift className="mx-auto size-10 text-muted-foreground" aria-hidden />
           <p className="font-medium">Tu catálogo está vacío</p>
           <p className="mx-auto max-w-md text-sm text-muted-foreground">
-            Añade lo que de verdad te apetezca: una cena, un día libre, ese
-            juego que esperas… Ponle precio en CR y trabaja para ello.
+            Una cena, un día libre, ese juego que esperas… Ponle precio en CR.
           </p>
           <Button className="mx-auto mt-2" onClick={() => setCreateOpen(true)}>
             <Gift className="mr-1 size-4" aria-hidden />

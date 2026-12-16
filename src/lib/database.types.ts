@@ -371,6 +371,40 @@ export type DifficultyStat = {
   cr_earned: number
 }
 
+// -- Gamificación: cofres y colección --------------------------------------------
+
+export type Rarity = 'comun' | 'raro' | 'epico' | 'legendario'
+
+export type CollectionItem = {
+  item_key: string
+  name: string
+  icon: string
+  rarity: Rarity
+  sort: number
+}
+
+export type UserItem = {
+  id: string
+  user_id: string
+  item_key: string
+  rarity: Rarity
+  source: string
+  acquired_at: string
+}
+
+export type ChestStatus = {
+  earned: number
+  opened: number
+  pending: number
+  owned: number
+  total: number
+}
+
+export type ChestOpenResult = {
+  item: { item_key: string; name: string; icon: string; rarity: Rarity }
+  pending: number
+}
+
 export type Analytics = {
   completed: number
   expired: number
@@ -387,6 +421,7 @@ export type Analytics = {
   available_cr: number
   allocated_cr: number
   goals_completed: number
+  streak_weeks: number
   level: number
   xp_total: number
   xp_for_next: number
@@ -443,6 +478,8 @@ export interface Database {
         settings: EconomySettings
         updated_at: string
       }>
+      collection_items: TableDef<CollectionItem>
+      user_items: TableDef<UserItem>
     }
     Views: {
       v_activity: ViewDef<ActivityItem>
@@ -484,6 +521,8 @@ export interface Database {
       notify_expiring_contracts: { Args: { p_user?: string | null }; Returns: number }
       get_analytics: { Args: Record<string, never>; Returns: Analytics }
       get_economy_settings: { Args: Record<string, never>; Returns: EconomySettings }
+      chest_status: { Args: Record<string, never>; Returns: ChestStatus }
+      open_chest: { Args: { p_idempotency_key?: string }; Returns: ChestOpenResult }
     }
   }
 }

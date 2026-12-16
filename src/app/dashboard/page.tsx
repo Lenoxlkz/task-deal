@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Coins,
   FileSignature,
+  Gem,
   Gift,
   Sparkles,
   Target,
@@ -26,22 +27,26 @@ import { getProfile, getWallet, listGoals } from "@/lib/services/goals";
 import { listActivity } from "@/lib/services/goals";
 import { listContracts, sweepExpired } from "@/lib/services/contracts";
 import { listRewards } from "@/lib/services/rewards";
+import { chestStatus } from "@/lib/services/collection";
 import type { ContractStatus } from "@/lib/database.types";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Panel" };
 
 /** Página principal: snapshot de todo el sistema económico del usuario. */
 export default async function DashboardPage() {
+  await connection();
   // Barrido de vencidos + avisos antes de leer (mejor UX, coste bajo).
   await sweepExpired();
 
-  const [profile, wallet, contracts, goals, rewards, activity] = await Promise.all([
+  const [profile, wallet, contracts, goals, rewards, activity, chests] = await Promise.all([
     getProfile(),
     getWallet(),
     listContracts(),
     listGoals(),
     listRewards(),
     listActivity(8),
+    chestStatus(),
   ]);
 
   const prog = economy.progression(profile.xp_total);
@@ -118,8 +123,7 @@ export default async function DashboardPage() {
                   ? `«${soon[0].title}»`
                   : `${soon.length} contratos`}{" "}
                 vencen en menos de 48 h.
-              </span>{" "}
-              Termínalos a tiempo para no perder la recompensa.
+              </span>
             </p>
             <Button size="sm" variant="outline" asChild>
               <Link href="/dashboard/contratos">Ver contratos</Link>
@@ -149,10 +153,18 @@ export default async function DashboardPage() {
           subtitle={`${redeemable} a tu alcance`}
         />
         <QuickLink
-          href="/dashboard/progresion"
-          icon={Trophy}
-          title={`${prog.rank}`}
-          subtitle={`nivel ${prog.level}`}
+          href="/dashboard/coleccion"
+          icon={Gem}
+          title={
+            chests.pending > 0
+              ? `${chests.pending} ${chests.pending === 1 ? "cofre" : "cofres"}`
+              : "Colección"
+          }
+          subtitle={
+            chests.pending > 0
+              ? "¡ábrelos!"
+              : `${chests.earned} ${chests.earned === 1 ? "árbol plantado" : "árboles plantados"}`
+          }
         />
       </div>
 
@@ -171,7 +183,7 @@ export default async function DashboardPage() {
           <CardContent className="grid gap-2">
             {active.length === 0 && (
               <EmptyState
-                text="Sin contratos activos. Firma uno y empieza a cobrar."
+                text="Sin contratos activos."
                 href="/dashboard/contratos"
                 cta="Nuevo contrato"
               />
@@ -223,7 +235,7 @@ export default async function DashboardPage() {
           <CardContent className="grid gap-3">
             {activeGoals.length === 0 && (
               <EmptyState
-                text="Sin objetivos. ¿Qué llevas tiempo queriendo?"
+                text="Sin objetivos aún."
                 href="/dashboard/objetivos"
                 cta="Crear objetivo"
               />
@@ -258,7 +270,7 @@ export default async function DashboardPage() {
         <CardContent>
           {activity.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Todavía no hay movimientos. Tu historial se construirá solo.
+              Sin movimientos aún.
             </p>
           ) : (
             <ul className="grid gap-1">

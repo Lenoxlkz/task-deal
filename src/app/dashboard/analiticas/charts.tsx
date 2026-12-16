@@ -19,32 +19,32 @@ import {
 } from "@/components/ui/card";
 import { DIFFICULTY_LABELS } from "@/lib/economy";
 import type { Difficulty } from "@/lib/database.types";
+import type { Analytics } from "@/lib/database.types";
 
 const MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 function monthLabel(ym: string): string {
   const [y, m] = ym.split("-").map(Number);
+  if (!y || !m) return ym;
   return `${MONTHS_ES[m - 1]} ${String(y).slice(2)}`;
 }
 
-
-import { useEffect, useState } from "react";
-import type { Analytics } from "@/lib/database.types";
-
 export function AnalyticsCharts({ a }: { a: Analytics }) {
-  const monthly = a.months.map((m) => ({
+  const monthly = (a.months ?? []).map((m) => ({
     mes: monthLabel(m.month),
     ganado: m.cr_earned,
     gastado: m.cr_spent,
     completados: m.completed,
   }));
 
-  const weekly = a.weeks.map((w) => ({
-    semana: new Date(w.week_start).toLocaleDateString("es", { day: "numeric", month: "short" }),
+  const weekly = (a.weeks ?? []).map((w) => ({
+    semana: w.week_start
+      ? new Date(w.week_start).toLocaleDateString("es", { day: "numeric", month: "short" })
+      : "",
     xp: w.xp,
   }));
 
-  const byDifficulty = a.difficulty.map((d) => ({
+  const byDifficulty = (a.difficulty ?? []).map((d) => ({
     dificultad: DIFFICULTY_LABELS[d.difficulty as Difficulty] ?? d.difficulty,
     completados: d.completed,
     cr: d.cr_earned,
@@ -55,14 +55,13 @@ export function AnalyticsCharts({ a }: { a: Analytics }) {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Analíticas</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Tus números reales. La tasa de finalización se mide sobre contratos
-          aceptados (KPI honesto del PRD).
+          {a.streak_weeks > 0 ? `Racha: ${a.streak_weeks} ${a.streak_weeks === 1 ? "semana" : "semanas"} seguidas.` : "Tus números, sin adornos."}
         </p>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Tasa de finalización" value={`${a.completion_rate}%`} hint={`${a.completed}/${a.accepted} aceptados`} />
+        <Kpi label="Tasa de finalización" value={`${a.completion_rate}%`} hint={`${a.completed}/${a.accepted}`} />
         <Kpi label="Completados" value={String(a.completed)} hint={`${a.expired} vencidos · ${a.cancelled} cancelados`} />
         <Kpi label="CR ganados" value={a.cr_earned.toLocaleString("es")} hint={`${a.cr_spent.toLocaleString("es")} gastados`} />
         <Kpi label="XP total" value={a.xp_total.toLocaleString("es")} hint={`Nivel ${a.level} · ${a.rank}`} />

@@ -12,10 +12,12 @@ import { economy } from "@/lib/economy";
 import { getProfile } from "@/lib/services/goals";
 import { listAchievements } from "@/lib/services/rewards";
 import { cn } from "@/lib/utils";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Progresión" };
 
 export default async function ProgressionPage() {
+  await connection();
   const [profile, achievements] = await Promise.all([
     getProfile(),
     listAchievements(),
@@ -29,7 +31,7 @@ export default async function ProgressionPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Progresión</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          La XP es permanente: cuenta todo lo que has hecho, nunca se gasta.
+          La XP nunca se gasta.
         </p>
       </div>
 

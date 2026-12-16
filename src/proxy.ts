@@ -1,11 +1,14 @@
 /**
  * TASK DEAL — Proxy (antes middleware, renombrado en Next.js 16)
  * ----------------------------------------------------------------------------
- * - Refresca la sesión de Supabase en cada navegación (cookie-based auth).
  * - Protege /dashboard: redirige a /login si no hay sesión.
  * - Redirige a /dashboard a usuarios autenticados que visiten /login o /registro.
+ * - Refresca la sesión SOLO cuando el access token no es verificable en local.
  *
- * No implementa lógica de negocio: es solo guardián de sesión/rutas.
+ * RENDIMIENTO: getUser() hace una petición de red al servidor de Auth en cada
+ * navegación. En la vía caliente se usa getClaims(), que valida el JWT contra
+ * las claves públicas (JWKS) sin salir del servidor. Solo si no hay claims
+ * válidos se recurre a getUser(), que además refresca el token si expiró.
  */
 import { type NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
@@ -13,8 +16,29 @@ import { createServerClient } from '@supabase/ssr'
 const PROTECTED_PREFIXES = ['/dashboard']
 const AUTH_ROUTES = ['/login', '/registro', '/recuperar', '/restablecer']
 
+/** ¿Hay alguna cookie de sesión de Supabase en la petición? */
+function hasSessionCookie(request: NextRequest): boolean {
+  return request.cookies.getAll().some((c) => c.name.startsWith('sb-'))
+}
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })
+
+  const { pathname } = request.nextUrl
+  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))
+  const isAuthRoute = AUTH_ROUTES.some((p) => pathname.startsWith(p))
+
+  // Sin cookie de sesión no hay nada que validar ni refrescar: se evita la
+  // llamada de red para visitantes anónimos (la mayoría de cargas públicas).
+  if (!hasSessionCookie(request)) {
+    if (isProtected) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      url.searchParams.set('redirect', pathname)
+      return NextResponse.redirect(url)
+    }
+    return response
+  }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
@@ -35,24 +59,30 @@ export async function proxy(request: NextRequest) {
     },
   )
 
+  // 1) Verificación LOCAL (firma del JWT vía JWKS): sin latencia de red.
+  // 2) Fallback getUser(): valida contra el servidor y, si el access token
+  //    expiró, refresca la sesión escribiendo cookies en la respuesta.
   // NO envolver en try/catch: si falla la conexión con Supabase conviene fallar
   // en ruido, no dejar pasar a un usuario sin sesión.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let userId: string | null = null
+  const { data } = await supabase.auth.getClaims()
+  if (data?.claims.sub) {
+    userId = data.claims.sub
+  } else {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    userId = user?.id ?? null
+  }
 
-  const { pathname } = request.nextUrl
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))
-  const isAuthRoute = AUTH_ROUTES.some((p) => pathname.startsWith(p))
-
-  if (isProtected && !user) {
+  if (isProtected && !userId) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     url.searchParams.set('redirect', pathname)
     return NextResponse.redirect(url)
   }
 
-  if (isAuthRoute && user) {
+  if (isAuthRoute && userId) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     url.search = ''

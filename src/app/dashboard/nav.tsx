@@ -6,6 +6,7 @@ import {
   BarChart3,
   Coins,
   FileSignature,
+  Gem,
   Gift,
   LayoutDashboard,
   Settings,
@@ -23,6 +24,7 @@ const NAV_ITEMS: { href: string; label: string; icon: LucideIcon; exact?: boolea
   { href: "/dashboard/billetera", label: "Billetera", icon: Coins },
   { href: "/dashboard/recompensas", label: "Recompensas", icon: Gift },
   { href: "/dashboard/progresion", label: "Progresión", icon: Trophy },
+  { href: "/dashboard/coleccion", label: "Colección", icon: Gem },
   { href: "/dashboard/analiticas", label: "Analíticas", icon: BarChart3 },
   { href: "/dashboard/configuracion", label: "Configuración", icon: Settings },
 ];

@@ -4,10 +4,12 @@ import { FileSignature, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { listContracts, sweepExpired } from "@/lib/services/contracts";
 import { ContractsList } from "./list-client";
+import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Contratos" };
 
 export default async function ContractsPage() {
+  await connection();
   await sweepExpired();
   const [contracts, archived] = await Promise.all([
     listContracts(),

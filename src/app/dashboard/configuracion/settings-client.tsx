@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
+import { Switch } from "@onlymoein/liquidglass";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toAppError } from "@/lib/errors";
 import { updateProfileSchema } from "@/lib/validations";

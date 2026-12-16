@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Press_Start_2P } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeBridge } from "@/components/theme-bridge";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,6 +15,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Fuente pixel para los componentes 8bitcn (botón retro de las mascotas).
+// La librería la consume vía la variable --font-press-start-2p.
+const pressStart2P = Press_Start_2P({
+  variable: "--font-press-start-2p",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "TASK DEAL — Haz que cada esfuerzo cuente",
@@ -24,6 +34,16 @@ export const metadata: Metadata = {
   applicationName: "TASK DEAL",
 };
 
+/** Fondo colorido animado: el "algo que doblar" del liquid glass. */
+function GlassBackdrop() {
+  return (
+    <div className="td-bg-glass" aria-hidden>
+      <div className="blob blob-a" />
+      <div className="blob blob-b" />
+    </div>
+  );
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -33,18 +53,21 @@ export default function RootLayout({
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${pressStart2P.variable} h-full antialiased`}
     >
       <head>
-        {/* Aplica el tema guardado antes del primer pintado (sin flash). */}
+        {/* Aplica el tema guardado antes del primer pintado (sin flash) y
+            sincroniza data-theme para liquidglass en el mismo paso. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;if(d){r.classList.add('dark');r.setAttribute('data-theme','dark')}else{r.setAttribute('data-theme','light')}}catch(e){}})()`,
           }}
         />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider>
+          <ThemeBridge />
+          <GlassBackdrop />
           {children}
           <Toaster richColors position="top-right" />
         </ThemeProvider>

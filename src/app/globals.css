@@ -1,6 +1,9 @@
+@layer ui-sdk;
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@ui-sdk/core/layer.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -49,72 +52,75 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  /* LIQUID GLASS: los tokens de superficie pasan a vidrio semitransparente
+     (bg-card / bg-popover / bg-secondary / bg-accent los usan los shadcn).
+     El fondo animado .td-bg-glass del layout raíz les da color detrás. */
+  --background: oklch(0.977 0.005 95 / 60%);
+  --foreground: oklch(0.19 0.01 260);
+  --card: oklch(0.985 0.003 95 / 55%);
+  --card-foreground: oklch(0.19 0.01 260);
+  --popover: oklch(0.99 0.002 95 / 82%);
+  --popover-foreground: oklch(0.19 0.01 260);
+  --primary: oklch(0.55 0.16 255);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.93 0.01 95 / 55%);
+  --secondary-foreground: oklch(0.25 0.01 260);
+  --muted: oklch(0.93 0.01 95 / 50%);
+  --muted-foreground: oklch(0.42 0.01 260);
+  --accent: oklch(0.9 0.02 95 / 55%);
+  --accent-foreground: oklch(0.25 0.01 260);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: oklch(0.5 0.01 260 / 22%);
+  --input: oklch(0.5 0.01 260 / 25%);
+  --ring: oklch(0.55 0.16 255 / 60%);
+  --chart-1: oklch(0.7 0.15 155);
+  --chart-2: oklch(0.65 0.16 250);
+  --chart-3: oklch(0.75 0.15 60);
+  --chart-4: oklch(0.6 0.18 300);
+  --chart-5: oklch(0.55 0.15 220);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar: oklch(0.985 0.003 95 / 55%);
+  --sidebar-foreground: oklch(0.19 0.01 260);
+  --sidebar-primary: oklch(0.55 0.16 255);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-accent: oklch(0.9 0.02 95 / 55%);
+  --sidebar-accent-foreground: oklch(0.25 0.01 260);
+  --sidebar-border: oklch(0.5 0.01 260 / 22%);
+  --sidebar-ring: oklch(0.55 0.16 255 / 60%);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.19 0.02 260 / 65%);
+  --foreground: oklch(0.96 0.005 95);
+  --card: oklch(0.24 0.015 260 / 52%);
+  --card-foreground: oklch(0.96 0.005 95);
+  --popover: oklch(0.22 0.015 260 / 86%);
+  --popover-foreground: oklch(0.96 0.005 95);
+  --primary: oklch(0.72 0.14 250);
+  --primary-foreground: oklch(0.18 0.02 260);
+  --secondary: oklch(0.3 0.02 260 / 55%);
+  --secondary-foreground: oklch(0.96 0.005 95);
+  --muted: oklch(0.3 0.02 260 / 50%);
+  --muted-foreground: oklch(0.68 0.01 260);
+  --accent: oklch(0.34 0.03 260 / 55%);
+  --accent-foreground: oklch(0.96 0.005 95);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: oklch(0.9 0 0 / 14%);
+  --input: oklch(0.9 0 0 / 18%);
+  --ring: oklch(0.72 0.14 250 / 60%);
+  --chart-1: oklch(0.7 0.15 155);
+  --chart-2: oklch(0.65 0.16 250);
+  --chart-3: oklch(0.75 0.15 60);
+  --chart-4: oklch(0.6 0.18 300);
+  --chart-5: oklch(0.55 0.15 220);
+  --sidebar: oklch(0.24 0.015 260 / 52%);
+  --sidebar-foreground: oklch(0.96 0.005 95);
+  --sidebar-primary: oklch(0.72 0.14 250);
+  --sidebar-primary-foreground: oklch(0.18 0.02 260);
+  --sidebar-accent: oklch(0.34 0.03 260 / 55%);
+  --sidebar-accent-foreground: oklch(0.96 0.005 95);
+  --sidebar-border: oklch(0.9 0 0 / 14%);
+  --sidebar-ring: oklch(0.72 0.14 250 / 60%);
 }
 
 @layer base {
@@ -127,6 +133,169 @@
   html {
     @apply font-sans;
   }
+}
+
+/* ============================================================================
+   LIQUID GLASS — base del diseño
+   ----------------------------------------------------------------------------
+   El vidrio necesita algo colorido detrás para doblarlo: el fondo del body es
+   un mosaico de blobs de color en movimiento lento. La clase .dark de
+   Tailwind/next-themes sincroniza el data-theme de liquidglass con las
+   mismas reglas (los componentes leen las variables --lg-*).
+   ============================================================================ */
+
+/* Blobs de color: 4 manchas grandes, giro y deriva lentísimos (GPU: solo
+   transform). En oscuro bajan intensidad y suben saturación para que el
+   vidrio siga teniendo algo que refractar de noche. */
+.td-bg-glass {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: oklch(0.977 0.005 95);
+}
+.dark .td-bg-glass {
+  background: oklch(0.19 0.02 260);
+}
+.td-bg-glass::before,
+.td-bg-glass::after,
+.td-bg-glass .blob {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  opacity: 0.55;
+}
+.dark .td-bg-glass::before,
+.dark .td-bg-glass::after,
+.dark .td-bg-glass .blob {
+  opacity: 0.3;
+}
+.td-bg-glass::before {
+  width: 55vmax; height: 55vmax;
+  top: -18vmax; left: -12vmax;
+  background: oklch(0.85 0.14 145);
+  animation: td-blob-a 46s ease-in-out infinite alternate;
+}
+.td-bg-glass::after {
+  width: 48vmax; height: 48vmax;
+  bottom: -16vmax; right: -10vmax;
+  background: oklch(0.82 0.13 232);
+  animation: td-blob-b 58s ease-in-out infinite alternate;
+}
+.td-bg-glass .blob-a {
+  width: 38vmax; height: 38vmax;
+  top: 30%; left: 55%;
+  background: oklch(0.86 0.12 300);
+  animation: td-blob-c 52s ease-in-out infinite alternate;
+}
+.td-bg-glass .blob-b {
+  width: 30vmax; height: 30vmax;
+  top: -8vmax; right: 20%;
+  background: oklch(0.87 0.11 65);
+  animation: td-blob-d 64s ease-in-out infinite alternate;
+}
+.dark .td-bg-glass::before { background: oklch(0.45 0.15 150); }
+.dark .td-bg-glass::after  { background: oklch(0.42 0.14 240); }
+.dark .td-bg-glass .blob-a { background: oklch(0.45 0.14 310); }
+.dark .td-bg-glass .blob-b { background: oklch(0.5 0.12 70); }
+
+@keyframes td-blob-a {
+  from { transform: translate(0, 0) rotate(0deg) scale(1); }
+  to   { transform: translate(9vmax, 6vmax) rotate(40deg) scale(1.15); }
+}
+@keyframes td-blob-b {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-8vmax, -7vmax) scale(1.2); }
+}
+@keyframes td-blob-c {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-10vmax, 8vmax) scale(0.9); }
+}
+@keyframes td-blob-d {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to   { transform: translate(6vmax, 10vmax) rotate(30deg); }
+}
+
+/* Superficie glass utilitaria (para elementos que no son componentes
+   liquidglass: filas, chips, encabezados de tabla). Es la misma receta que
+   usa el Glass de la librería, simplificada: blur + saturación + borde
+   interior claro. */
+.td-glass {
+  background: color-mix(in oklab, white 34%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  border: 1px solid color-mix(in oklab, white 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 65%, transparent),
+    0 8px 32px rgb(20 20 40 / 0.10);
+}
+.dark .td-glass {
+  background: color-mix(in oklab, rgb(28 28 34) 46%, transparent);
+  border-color: color-mix(in oklab, white 14%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 16%, transparent),
+    0 8px 32px rgb(0 0 0 / 0.35);
+}
+
+/* Glass más denso para popups (menús, diálogos): legibilidad primero. */
+.td-glass-pop {
+  background: color-mix(in oklab, white 82%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  border: 1px solid color-mix(in oklab, white 65%, transparent);
+  box-shadow: 0 16px 48px rgb(20 20 40 / 0.16);
+}
+.dark .td-glass-pop {
+  background: color-mix(in oklab, rgb(24 24 30) 84%, transparent);
+  border-color: color-mix(in oklab, white 14%, transparent);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .td-bg-glass::before,
+  .td-bg-glass::after,
+  .td-bg-glass .blob-a,
+  .td-bg-glass .blob-b {
+    animation: none;
+  }
+}
+
+/* ============================================================================
+   TOKENS GLASS: blur y borde-luz sobre las superficies shadcn
+   ----------------------------------------------------------------------------
+   Los componentes shadcn pintan bg-card/bg-popover/etc. con los oklch
+   semitransparentes de arriba; aquí se les añade la parte de "vidrio" que
+   Tailwind no sabe expresar: backdrop-filter + brillo interior. Aplicado a
+   nivel de clase utilitaria para que TODAS las superficies (Card, Dialog,
+   Popover, Dropdown, Sheet) lo hereden sin tocar cada componente.
+   ============================================================================ */
+@layer utilities {
+  .bg-card,
+  .bg-popover {
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    backdrop-filter: blur(22px) saturate(1.6);
+    /* Luz de borde superior, la firma del liquid glass. */
+    --tw-ring-color: color-mix(in oklab, white 30%, transparent);
+  }
+  .dark .bg-card,
+  .dark .bg-popover {
+    --tw-ring-color: color-mix(in oklab, white 12%, transparent);
+  }
+
+  /* Inputs: campo glass sutil. */
+  .bg-input {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* El área privada tiene el mosaico animado detrás: su fondo sólido pasa a
+   transparente para que el glass tenga color que doblar. Solo el main del
+   dashboard; login/registro conservan fondo propio. */
+main .bg-background {
+  background-color: transparent;
 }
 
 /* ============================================================================

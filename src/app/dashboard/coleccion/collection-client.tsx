@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Cat, Gem, Lock, PackageOpen, Pencil, Sprout } from "lucide-react";
+import { Gem, Lock, PackageOpen, Pencil, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Button as BitButton } from "@/components/ui/8bit/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -246,15 +247,15 @@ export function CollectionView({
               </p>
             </div>
           </div>
-          <Button
+          <BitButton
+            type="button"
             size="lg"
             disabled={opening || pending <= 0}
             onClick={openChest}
-            className={cn("gap-2", errorShake && "td-shake-once")}
+            className={cn(errorShake && "td-shake-once")}
           >
-            <PackageOpen className="size-4" aria-hidden />
             {opening ? "Abriendo…" : "Abrir cofre"}
-          </Button>
+          </BitButton>
         </CardContent>
 
         {/* Revelado */}
@@ -535,10 +536,10 @@ function PetCard({
                 </p>
               </div>
             </div>
-            <Button onClick={() => setAdoptOpen(true)} className="gap-2">
-              <Cat className="size-4" aria-hidden />
+            {/* Botón 8-bit: la mascota es el rincón retro de la colección. */}
+            <BitButton type="button" onClick={() => setAdoptOpen(true)}>
               Adoptar
-            </Button>
+            </BitButton>
           </div>
         </CardContent>
 
@@ -609,17 +610,14 @@ function PetCard({
               </p>
             </div>
           </div>
-          <Button
+          <BitButton
+            type="button"
             variant="outline"
             onClick={feed}
             disabled={busy || !state.can_feed}
-            className="gap-2"
           >
-            🍎 Alimentar
-            {state.feed_cost ? (
-              <span className="text-xs text-muted-foreground">{state.feed_cost} CR</span>
-            ) : null}
-          </Button>
+            🍎 Alimentar{state.feed_cost ? ` · ${state.feed_cost} CR` : ""}
+          </BitButton>
         </div>
 
         {/* Crecimiento por racha */}
@@ -656,9 +654,9 @@ function PetCard({
               placeholder="Nuevo nombre"
               autoFocus
             />
-            <Button onClick={rename} disabled={busy}>
+            <BitButton type="button" onClick={rename} disabled={busy}>
               Guardar
-            </Button>
+            </BitButton>
           </div>
         </DialogContent>
       </Dialog>

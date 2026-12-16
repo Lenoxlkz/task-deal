@@ -24,19 +24,22 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-dvh w-full">
-      {/* Sidebar de escritorio */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r bg-background md:block">
-        <DashboardNav />
+      {/* Sidebar de escritorio: panel de vidrio flotante (el fondo animado
+          del layout raíz le da color que doblar). */}
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 p-3 md:block">
+        <div className="td-glass h-full rounded-3xl">
+          <DashboardNav />
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-6">
           {children}
         </main>
       </div>
 
-      {/* Navegación móvil */}
+      {/* Navegación móvil: TabBar liquidglass flotante */}
       <MobileNav />
     </div>
   );

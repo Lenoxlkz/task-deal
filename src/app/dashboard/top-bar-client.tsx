@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Barra superior (versión liquid glass): Toolbar de la librería con grupos
+ * de botones glass. Las notificaciones y el menú de usuario usan Menu de
+ * liquidglass; el menú de notificaciones mantiene su contenido rico (lista
+ * scrollable) dentro de un popover glass propio.
+ */
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -16,22 +22,13 @@ import {
   Sun,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import {
+  Button as GlassButton,
+  Menu as GlassMenu,
+  Toolbar,
+  ToolbarGroup,
+} from "@onlymoein/liquidglass";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { client } from "@/lib/supabase/browser";
 import type { Notification } from "@/lib/database.types";
@@ -41,37 +38,29 @@ export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
   return (
-    <Button
-      variant="ghost"
-      size="icon"
+    <GlassButton
       aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
       onClick={() => setTheme(dark ? "light" : "dark")}
-    >
-      {dark ? (
-        <Moon className="size-5" aria-hidden />
-      ) : (
-        <Sun className="size-5" aria-hidden />
-      )}
-    </Button>
+      icon={dark ? <Moon className="size-5" aria-hidden /> : <Sun className="size-5" aria-hidden />}
+    />
   );
 }
 
-/** Saldo de CR: disponible + reservado en objetivos. */
+/** Saldo de CR: disponible + reservado en objetivos (chip opaco legible). */
 export function WalletBadge({ available, allocated }: { available: number; allocated: number }) {
   return (
-    <div className="flex items-center gap-1.5 rounded-full border bg-muted/50 px-3 py-1.5 text-sm font-semibold">
+    <div className="flex items-center gap-1.5 rounded-full bg-foreground/5 px-3 py-1.5 text-sm font-semibold shadow-[inset_0_1px_0_0_color-mix(in_oklab,white_25%,transparent)]">
       <Coins className="size-4 text-amber-500" aria-hidden />
-      <span>{available.toLocaleString("es")}</span>
-      <span className="text-xs font-normal text-muted-foreground">CR</span>
+      <span className="tabular-nums">{available.toLocaleString("es")}</span>
+      <span className="text-xs font-normal text-foreground/60">CR</span>
       {allocated > 0 && (
-        <Badge
-          variant="secondary"
-          className="ml-1 gap-1 rounded-full px-1.5 text-[10px]"
+        <span
+          className="ml-1 flex items-center gap-1 rounded-full bg-foreground/10 px-1.5 text-[10px]"
           title={`${allocated} CR reservados en objetivos`}
         >
           <PiggyBank className="size-3" aria-hidden />
           {allocated.toLocaleString("es")}
-        </Badge>
+        </span>
       )}
     </div>
   );
@@ -132,63 +121,54 @@ export function NotificationsPopover({
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label="Notificaciones">
+    <GlassMenu
+      aria-label="Notificaciones"
+      icon={
+        <span className="relative inline-flex">
           <Bell className="size-5" aria-hidden />
           {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+            <span className="absolute -right-1.5 -top-1.5 grid min-w-4 place-items-center rounded-full bg-[var(--lg-destructive)] px-1 text-[10px] font-bold text-white">
               {unread > 9 ? "9+" : unread}
             </span>
           )}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0">
-        <div className="flex items-center justify-between border-b px-4 py-2.5">
-          <p className="text-sm font-semibold">Notificaciones</p>
-          {unread > 0 && (
-            <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={markAllRead}>
-              <CheckCheck className="size-3.5" aria-hidden />
-              Marcar todo
-            </Button>
-          )}
-        </div>
-        <div className="max-h-80 overflow-y-auto">
-          {items.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-              Nada por aquí. Completa un contrato para empezar.
-            </p>
-          ) : (
-            items.map((n) => (
-              <button
-                key={n.id}
-                onClick={() => !n.read && markRead(n.id)}
-                className={cn(
-                  "flex w-full items-start gap-3 border-b px-4 py-3 text-left transition-colors last:border-0 hover:bg-muted/50",
-                  !n.read && "bg-primary/5",
-                )}
-              >
-                <span className="text-lg leading-none" aria-hidden>
-                  {TYPE_ICON[n.type] ?? "🔔"}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{n.title}</span>
-                  {n.body && (
-                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                      {n.body}
+        </span>
+      }
+      align="end"
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o && unread > 0) markAllRead();
+      }}
+      items={
+        items.length === 0
+          ? [{ heading: "Notificaciones" }, { label: "Nada por aquí todavía", disabled: true }]
+          : [
+              { heading: "Notificaciones" },
+              ...items.slice(0, 10).map((n) => ({
+                label: (
+                  <span className="flex items-start gap-2 py-0.5">
+                    <span aria-hidden>{TYPE_ICON[n.type] ?? "🔔"}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{n.title}</span>
+                      <span className="block text-xs text-foreground/60">{timeAgo(n.created_at)}</span>
                     </span>
-                  )}
-                  <span className="mt-1 block text-[10px] text-muted-foreground">
-                    {timeAgo(n.created_at)}
                   </span>
-                </span>
-                {!n.read && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />}
-              </button>
-            ))
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
+                ),
+                keepOpen: true,
+                onSelect: () => {
+                  if (!n.read) markRead(n.id);
+                },
+              })),
+              "separator" as const,
+              {
+                label: "Marcar todo como leído",
+                icon: <CheckCheck className="size-4" aria-hidden />,
+                keepOpen: true,
+                onSelect: markAllRead,
+              },
+            ]
+      }
+    />
   );
 }
 
@@ -219,42 +199,40 @@ export function UserMenu({
   const initials = username.slice(0, 2).toUpperCase();
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full" aria-label="Menú de usuario">
-          <Avatar className="size-8">
-            {avatarUrl ? (
-              <AvatarImage src={avatarUrl} alt={`@${username}`} className="object-cover" />
-            ) : null}
-            <AvatarFallback className="text-xs font-bold">{initials}</AvatarFallback>
-          </Avatar>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuLabel>@{username}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/dashboard/configuracion">
-            <Settings className="size-4" aria-hidden />
-            Configuración
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/dashboard/configuracion#seguridad">
-            <Lock className="size-4" aria-hidden />
-            Cambiar contraseña
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={signOut}
-          disabled={pending}
-          className="text-destructive focus:text-destructive"
-        >
-          <LogOut className="size-4" aria-hidden />
-          Cerrar sesión
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <GlassMenu
+      aria-label="Menú de usuario"
+      align="end"
+      icon={
+        <Avatar className="size-7">
+          {avatarUrl ? (
+            <AvatarImage src={avatarUrl} alt={`@${username}`} className="object-cover" />
+          ) : null}
+          <AvatarFallback className="bg-foreground/10 text-[10px] font-bold">{initials}</AvatarFallback>
+        </Avatar>
+      }
+      items={[
+        { heading: `@${username}` },
+        {
+          label: "Configuración",
+          icon: <Settings className="size-4" aria-hidden />,
+          href: "/dashboard/configuracion",
+        },
+        {
+          label: "Cambiar contraseña",
+          icon: <Lock className="size-4" aria-hidden />,
+          href: "/dashboard/configuracion#seguridad",
+        },
+        "separator" as const,
+        {
+          label: pending ? "Saliendo…" : "Cerrar sesión",
+          icon: <LogOut className="size-4" aria-hidden />,
+          destructive: true,
+          disabled: pending,
+          onSelect: signOut,
+        },
+      ]}
+    />
   );
 }
+
+export { Toolbar, ToolbarGroup };

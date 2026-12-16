@@ -15,7 +15,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 
 const NAV_ITEMS: { href: string; label: string; icon: LucideIcon; exact?: boolean }[] = [
   { href: "/dashboard", label: "Panel", icon: LayoutDashboard, exact: true },
@@ -45,10 +44,11 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              // Sin glass anidado: links opacos; el activo lleva acento.
+              "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
               active
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "bg-foreground/10 text-foreground shadow-[inset_0_1px_0_0_color-mix(in_oklab,white_35%,transparent)]"
+                : "text-foreground/60 hover:bg-foreground/5 hover:text-foreground",
             )}
           >
             <item.icon className="size-4 shrink-0" aria-hidden />
@@ -60,17 +60,24 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/**
+ * Sidebar de escritorio: un único panel de vidrio flotante. La lista va
+ * opaca dentro (regla de liquidglass: nunca glass sobre glass).
+ */
 export function DashboardNav() {
   return (
     <div className="flex h-full flex-col p-4">
-      <Link href="/dashboard" className="mb-8 flex items-center gap-2 px-2 font-bold tracking-tight">
-        <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+      <Link
+        href="/dashboard"
+        className="mb-8 flex items-center gap-2 px-2 font-bold tracking-tight"
+      >
+        <span className="grid size-8 place-items-center rounded-lg bg-foreground text-background">
           <FileSignature className="size-4" aria-hidden />
         </span>
         TASK DEAL
       </Link>
       <NavLinks />
-      <div className="mt-auto px-2 text-xs text-muted-foreground">
+      <div className="mt-auto px-2 text-xs text-foreground/50">
         <p>Haz que cada esfuerzo cuente.</p>
       </div>
     </div>

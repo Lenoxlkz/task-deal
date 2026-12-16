@@ -17,7 +17,10 @@ import pg from 'pg'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const migrationsDir = join(root, 'supabase', 'migrations')
-const harnessFile = join(root, 'tests', 'harness', 'auth-stub.sql')
+const harnessFiles = [
+  ['harness (auth stub)', join(root, 'tests', 'harness', 'auth-stub.sql')],
+  ['harness (storage stub)', join(root, 'tests', 'harness', 'storage-stub.sql')],
+]
 
 const PORT = 5434
 const dataDir = mkdtempSync(join(tmpdir(), 'taskdeal-validate-'))
@@ -42,7 +45,7 @@ async function run() {
   await client.connect()
 
   const sections = [
-    ['harness (auth stub)', harnessFile],
+    ...harnessFiles,
     ...readdirSync(migrationsDir)
       .filter((f) => f.endsWith('.sql'))
       .sort()
@@ -69,6 +72,7 @@ async function run() {
       ['funciones creadas', `select count(*) from information_schema.routines where routine_schema = 'public' and routine_type = 'FUNCTION'`],
       ['logros sembrados', `select count(*) from public.achievements`],
       ['config económica', `select settings -> 'xp' ->> 'base' from public.economy_settings`],
+      ['bucket avatars', `select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'avatars'`],
     ]
     for (const [name, query] of checks) {
       const res = await client.query(query)

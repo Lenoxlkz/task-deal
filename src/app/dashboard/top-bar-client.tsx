@@ -15,7 +15,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -169,7 +169,13 @@ export function NotificationsPopover({
   );
 }
 
-export function UserMenu({ username }: { username: string }) {
+export function UserMenu({
+  username,
+  avatarUrl,
+}: {
+  username: string;
+  avatarUrl?: string | null;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -194,6 +200,9 @@ export function UserMenu({ username }: { username: string }) {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="rounded-full" aria-label="Menú de usuario">
           <Avatar className="size-8">
+            {avatarUrl ? (
+              <AvatarImage src={avatarUrl} alt={`@${username}`} className="object-cover" />
+            ) : null}
             <AvatarFallback className="text-xs font-bold">{initials}</AvatarFallback>
           </Avatar>
         </Button>

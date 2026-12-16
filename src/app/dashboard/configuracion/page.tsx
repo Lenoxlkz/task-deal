@@ -18,6 +18,7 @@ export default async function SettingsPage() {
       </div>
 
       <SettingsForm
+        userId={profile.id}
         initial={{
           username: profile.username,
           avatar_url: profile.avatar_url ?? "",

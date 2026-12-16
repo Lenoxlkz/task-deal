@@ -48,6 +48,7 @@ export async function startTestDb(port: number): Promise<TestDb> {
 
   const files = [
     join(root, 'tests', 'harness', 'auth-stub.sql'),
+    join(root, 'tests', 'harness', 'storage-stub.sql'),
     ...readdirSync(migrationsDir)
       .filter((f) => f.endsWith('.sql'))
       .sort()

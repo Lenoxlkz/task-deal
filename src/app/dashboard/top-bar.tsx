@@ -30,7 +30,7 @@ export async function TopBar() {
             allocated={wallet.allocated_cr}
           />
           <NotificationsPopover initialUnread={unread} items={notifications} />
-          <UserMenu username={profile.username} />
+          <UserMenu username={profile.username} avatarUrl={profile.avatar_url} />
         </div>
       </div>
     </header>

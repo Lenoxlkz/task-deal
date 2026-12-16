@@ -3,14 +3,17 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useTheme } from "next-themes";
 import {
   Bell,
   CheckCheck,
   Coins,
   Lock,
   LogOut,
+  Moon,
   PiggyBank,
   Settings,
+  Sun,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -32,6 +35,26 @@ import {
 import { cn } from "@/lib/utils";
 import { client } from "@/lib/supabase/browser";
 import type { Notification } from "@/lib/database.types";
+
+/** Alterna claro / oscuro (next-themes; predeterminado: sistema). */
+export function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+    >
+      {dark ? (
+        <Moon className="size-5" aria-hidden />
+      ) : (
+        <Sun className="size-5" aria-hidden />
+      )}
+    </Button>
+  );
+}
 
 /** Saldo de CR: disponible + reservado en objetivos. */
 export function WalletBadge({ available, allocated }: { available: number; allocated: number }) {

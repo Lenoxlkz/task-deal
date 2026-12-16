@@ -232,8 +232,8 @@ export async function completeMilestone(
 export async function sweepExpired(): Promise<void> {
   try {
     const supabase = await server()
-    await supabase.rpc('mark_expired_contracts', {})
-    await supabase.rpc('notify_expiring_contracts', {})
+    // UNA sola RPC (migración 0011): barrido de vencidos + avisos.
+    await supabase.rpc('maintenance_sweep')
   } catch {
     // No bloquea la carga del dashboard si el barrido falla puntualmente.
   }

@@ -114,9 +114,9 @@ export function AnalyticsCharts({ a }: { a: Analytics }) {
                   <Line
                     type="monotone"
                     dataKey="xp"
-                    stroke="hsl(var(--primary))"
+                    className="stroke-primary"
                     strokeWidth={2.5}
-                    dot={{ r: 3 }}
+                    dot={{ r: 3, className: "fill-primary" }}
                   />
                 </LineChart>
               </ResponsiveContainer>

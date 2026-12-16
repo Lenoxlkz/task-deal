@@ -133,6 +133,40 @@ export async function unreadCount(): Promise<number> {
   return count ?? 0
 }
 
+/**
+ * Todo el TopBar en UNA RPC (migración 0011): perfil + saldo + notificaciones
+ * + cofres pendientes. Antes eran 4 consultas: con Vercel (iad1) y Supabase
+ * (us-west-2) cada round-trip paga ~70-90 ms.
+ */
+export async function getTopBarState(): Promise<{
+  username: string
+  avatarUrl: string | null
+  available: number
+  allocated: number
+  unread: number
+  notifications: Notification[]
+}> {
+  const supabase = await server()
+  const { data, error } = await supabase.rpc('top_bar_state')
+  if (error) throw toAppError(error)
+  const raw = (data ?? {}) as {
+    username?: string
+    avatar_url?: string | null
+    available_cr?: number
+    allocated_cr?: number
+    unread?: number
+    notifications?: Notification[]
+  }
+  return {
+    username: raw.username ?? '',
+    avatarUrl: raw.avatar_url ?? null,
+    available: typeof raw.available_cr === 'number' ? raw.available_cr : 0,
+    allocated: typeof raw.allocated_cr === 'number' ? raw.allocated_cr : 0,
+    unread: typeof raw.unread === 'number' ? raw.unread : 0,
+    notifications: Array.isArray(raw.notifications) ? raw.notifications : [],
+  }
+}
+
 export async function markNotificationRead(id: string): Promise<void> {
   const supabase = await server()
   const { error } = await supabase.from('notifications').update({ read: true }).eq('id', id)

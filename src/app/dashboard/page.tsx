@@ -28,6 +28,7 @@ import { listActivity } from "@/lib/services/goals";
 import { listContracts, sweepExpired } from "@/lib/services/contracts";
 import { listRewards } from "@/lib/services/rewards";
 import { chestStatus } from "@/lib/services/collection";
+import { petState } from "@/lib/services/pets";
 import type { ContractStatus } from "@/lib/database.types";
 import { connection } from "next/server";
 
@@ -39,7 +40,7 @@ export default async function DashboardPage() {
   // Barrido de vencidos + avisos antes de leer (mejor UX, coste bajo).
   await sweepExpired();
 
-  const [profile, wallet, contracts, goals, rewards, activity, chests] = await Promise.all([
+  const [profile, wallet, contracts, goals, rewards, activity, chests, pet] = await Promise.all([
     getProfile(),
     getWallet(),
     listContracts(),
@@ -47,6 +48,7 @@ export default async function DashboardPage() {
     listRewards(),
     listActivity(8),
     chestStatus(),
+    petState(),
   ]);
 
   const prog = economy.progression(profile.xp_total);
@@ -64,9 +66,9 @@ export default async function DashboardPage() {
 
   return (
     <div className="grid gap-6">
-      {/* Progresión */}
+      {/* Progresión + mascota */}
       <Card className="overflow-hidden">
-        <CardContent className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+        <CardContent className="grid gap-4 sm:grid-cols-[1fr_auto_auto] sm:items-center">
           <div className="grid gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge className="gap-1">
@@ -93,6 +95,26 @@ export default async function DashboardPage() {
             </div>
             <Progress value={prog.progressPct} aria-label={`Progreso al nivel ${prog.level + 1}: ${prog.progressPct}%`} />
           </div>
+
+          {/* Mascota: chip discreto con su etapa y la racha que la alimenta */}
+          {pet.pet && (
+            <Link
+              href="/dashboard/coleccion"
+              title={`${pet.pet.name} · alimentada por tu racha de ${pet.streak ?? 0} ${pet.streak === 1 ? "semana" : "semanas"}`}
+              className="group grid place-items-center gap-1 rounded-xl border bg-muted/30 px-4 py-3 transition-colors hover:bg-muted/60"
+            >
+              <span aria-hidden className="text-3xl leading-none">
+                {pet.icons?.[pet.stage ?? "baby"] ?? "🐾"}
+              </span>
+              <span className="max-w-20 truncate text-xs font-medium">
+                {pet.pet.name}
+              </span>
+              <span className="text-[10px] text-muted-foreground">
+                racha {pet.streak ?? 0} sem
+              </span>
+            </Link>
+          )}
+
           <div className="flex gap-3 sm:flex-col">
             <div className="rounded-lg border bg-muted/50 px-4 py-3 text-center">
               <p className="text-xs text-muted-foreground">Disponible</p>

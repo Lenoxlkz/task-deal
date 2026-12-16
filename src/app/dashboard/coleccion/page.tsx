@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { chestStatus, listCollection } from "@/lib/services/collection";
 import { listCompletions } from "@/lib/services/goals";
-import type { Difficulty } from "@/lib/database.types";
+import { listPetSpecies, petState } from "@/lib/services/pets";
+import type { Difficulty, PetSpecies, PetState } from "@/lib/database.types";
 import { CollectionView, type TreeInfo } from "./collection-client";
 
 export const metadata: Metadata = { title: "Colección" };
@@ -15,14 +16,19 @@ const TREE_BY_DIFFICULTY: Record<Difficulty, string> = {
   epic: "🌳",
 };
 
-/** Colección: cofres ganados por contratos cumplidos + jardín de árboles. */
+/**
+ * Colección: cofres ganados por contratos cumplidos + jardín de árboles +
+ * mascota virtual (crece con la racha semanal).
+ */
 export default async function CollectionPage() {
   await connection();
 
-  const [status, { catalog, owned }, completions] = await Promise.all([
+  const [status, { catalog, owned }, completions, pet, species] = await Promise.all([
     chestStatus(),
     listCollection(),
     listCompletions(200),
+    petState(),
+    listPetSpecies(),
   ]);
 
   // El jardín se deriva del historial de contratos completados: especie por
@@ -35,6 +41,13 @@ export default async function CollectionPage() {
   }));
 
   return (
-    <CollectionView status={status} catalog={catalog} owned={owned} trees={trees} />
+    <CollectionView
+      status={status}
+      catalog={catalog}
+      owned={owned}
+      trees={trees}
+      pet={pet}
+      species={species}
+    />
   );
 }

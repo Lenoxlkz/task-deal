@@ -1,36 +1,32 @@
 /**
- * Barra superior: saldo CR, notificaciones y menú de usuario.
- * Server Component: lee los datos y los pasa a los widgets cliente.
+ * Barra superior: saldo CR, notificaciones, tema y menú de usuario.
+ * Server Component: UNA sola RPC (top_bar_state) trae todo lo necesario.
  */
-import { getProfile, getWallet } from "@/lib/services/goals";
-import { listNotifications, unreadCount } from "@/lib/services/rewards";
+import { getTopBarState } from "@/lib/services/rewards";
 import {
   NotificationsPopover,
+  ThemeToggle,
   UserMenu,
   WalletBadge,
 } from "./top-bar-client";
 
 export async function TopBar() {
-  const [profile, wallet, notifications, unread] = await Promise.all([
-    getProfile(),
-    getWallet(),
-    listNotifications(15),
-    unreadCount(),
-  ]);
+  const state = await getTopBarState();
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <p className="truncate text-sm text-muted-foreground">
-          Hola, <span className="font-medium text-foreground">{profile.username}</span>
+          Hola, <span className="font-medium text-foreground">{state.username}</span>
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <WalletBadge
-            available={wallet.available_cr}
-            allocated={wallet.allocated_cr}
+            available={state.available}
+            allocated={state.allocated}
           />
-          <NotificationsPopover initialUnread={unread} items={notifications} />
-          <UserMenu username={profile.username} avatarUrl={profile.avatar_url} />
+          <NotificationsPopover initialUnread={state.unread} items={state.notifications} />
+          <ThemeToggle />
+          <UserMenu username={state.username} avatarUrl={state.avatarUrl} />
         </div>
       </div>
     </header>

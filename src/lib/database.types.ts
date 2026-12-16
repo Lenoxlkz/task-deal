@@ -405,6 +405,55 @@ export type ChestOpenResult = {
   pending: number
 }
 
+// -- Mascotas (migración 0012) ---------------------------------------------------
+
+export type PetSpecies = {
+  species_key: string
+  name: string
+  icon_baby: string
+  icon_juvenile: string
+  icon_adult: string
+  sort: number
+}
+
+export type UserPet = {
+  id: string
+  user_id: string
+  species_key: string
+  name: string
+  adopted_at: string
+  fed_at: string | null
+  fed_count: number
+}
+
+export type PetStage = 'baby' | 'juvenile' | 'adult'
+
+export type PetState = {
+  pet: {
+    name: string
+    species: string
+    species_key: string
+    adopted_at: string
+    fed_at: string | null
+    fed_count: number
+  } | null
+  icons?: { baby: string; juvenile: string; adult: string }
+  streak?: number
+  stage?: PetStage
+  growth?: number
+  feed_cost?: number
+  can_feed?: boolean
+}
+
+export type TopBarState = {
+  username: string
+  avatar_url: string | null
+  available_cr: number
+  allocated_cr: number
+  unread: number
+  notifications: Notification[]
+}
+
 export type Analytics = {
   completed: number
   expired: number
@@ -480,6 +529,8 @@ export interface Database {
       }>
       collection_items: TableDef<CollectionItem>
       user_items: TableDef<UserItem>
+      pet_species: TableDef<PetSpecies>
+      user_pets: TableDef<UserPet>
     }
     Views: {
       v_activity: ViewDef<ActivityItem>
@@ -523,6 +574,12 @@ export interface Database {
       get_economy_settings: { Args: Record<string, never>; Returns: EconomySettings }
       chest_status: { Args: Record<string, never>; Returns: ChestStatus }
       open_chest: { Args: { p_idempotency_key?: string }; Returns: ChestOpenResult }
+      pet_state: { Args: Record<string, never>; Returns: PetState }
+      adopt_pet: { Args: { p_species_key: string; p_name: string }; Returns: { ok?: boolean; error?: string } }
+      rename_pet: { Args: { p_name: string }; Returns: { ok?: boolean } }
+      feed_pet: { Args: { p_idempotency_key?: string }; Returns: { ok?: boolean; cost?: number } }
+      top_bar_state: { Args: Record<string, never>; Returns: TopBarState }
+      maintenance_sweep: { Args: Record<string, never>; Returns: number }
     }
   }
 }

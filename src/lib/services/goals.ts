@@ -6,6 +6,7 @@
  */
 import { server } from '../supabase/clients'
 import { AppError, toAppError } from '../errors'
+import { currentUser } from '../session'
 import { economy } from '../economy'
 import type {
   AllocateResult,
@@ -171,7 +172,13 @@ export async function getProfile(): Promise<Profile> {
 
 export async function updateProfile(input: Partial<Profile>): Promise<void> {
   const supabase = await server()
-  const { error } = await supabase.from('profiles').update(input)
+  // PostgREST exige WHERE en los PATCH: sin filtro responde 400
+  // ("UPDATE requires a WHERE clause") y el guardado del perfil fallaba
+  // con un 500 en producción.
+  const { error } = await supabase
+    .from('profiles')
+    .update(input)
+    .eq('id', (await currentUser())!)
   if (error) throw toAppError(error)
 }
 
